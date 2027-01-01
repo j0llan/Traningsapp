@@ -1,12 +1,14 @@
 // Gör att appen fungerar offline.
 // VIKTIGT: höj VERSION varje gång någon fil i appen ändras. Annars märker telefonen inte uppdateringen.
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const PREFIX = 'traningsapp-';
 const CACHE = PREFIX + VERSION;
 const FILES = [
   './', 'index.html', 'app.css', 'app.js', 'logic.js', 'data.js', 'db.js', 'manifest.webmanifest',
   'fonts/barlow-400.woff2', 'fonts/barlow-500.woff2', 'fonts/barlow-600.woff2', 'fonts/barlow-700.woff2',
   'fonts/barlow-semi-600.woff2', 'fonts/barlow-semi-700.woff2',
+  'fonts/righteous.woff2', 'fonts/anton.woff2', 'fonts/outfit-400.woff2', 'fonts/outfit-600.woff2', 'fonts/outfit-700.woff2',
+  'themes/retro.svg', 'themes/norrsken.svg', 'themes/tavling.svg',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

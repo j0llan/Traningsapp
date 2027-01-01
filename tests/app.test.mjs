@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 
 const root = path.resolve(import.meta.dirname, '..');
 const shots = process.argv[2];
-const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 let version = '1.0.0'; let online = true;
 const server = http.createServer(async (q, r) => {
   if (!online) return r.destroy();
@@ -172,9 +172,18 @@ await step('export, ersätt och slå ihop', async () => {
   await p.locator('#import-file').setInputFiles(backup); await btn('Ersätt allt i appen').click(); await btn('Ja, ersätt allt').click(); await see('2 pass importerade.');
   await p.getByRole('link', { name: 'Kalender' }).click(); await see('2 träningsdagar');
 });
+await step('tema byts, sparas och följer med i kopian', async () => {
+  await p.getByRole('link', { name: 'Mer' }).click();
+  for (const [name, id] of [['Norrsken', 'norrsken'], ['Tävling', 'tavling'], ['Original', undefined], ['Retro 80', 'retro']]) {
+    await btn(name).click();
+    assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), id);
+  }
+  const dl = p.waitForEvent('download'); await btn('Exportera all data').click();
+  await (await dl).saveAs(backup); assert.equal(JSON.parse(await readFile(backup, 'utf8')).settings.theme, 'retro');
+});
 await step('offline efter omstart, och påminnelse efter 14 dagar', async () => {
   await p.evaluate(() => navigator.serviceWorker.ready); await ctx.close(); online = false;
-  await launch('2027-02-02T08:00:00'); await see('Tisdag 2 februari'); await see('Förra passet, 14 januari');
+  await launch('2027-02-02T08:00:00'); assert.equal(await p.evaluate(async () => (await fetch('themes/retro.svg')).ok), true); await see('Tisdag 2 februari'); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'retro'); await see('Förra passet, 14 januari');
   await p.getByRole('link', { name: 'Övningar' }).click(); await p.getByRole('link', { name: /^Bänkpress/ }).click(); await see('Torsdag 14 januari'); await shot('13-historik');
   await btn('Starta pass med övningen').click(); await save('Spara set 1'); await btn('Kopiera').waitFor();
   online = true; errors.length = 0; // misslyckad uppdateringskoll offline är väntad

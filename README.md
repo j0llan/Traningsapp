@@ -8,7 +8,8 @@ Träningsdagbok för iPhone. En webbapp som läggs på hemskärmen, fungerar off
 | --- | --- |
 | `data.js` | Övningslista, kettlebells, viktskivor och standardinställningar |
 | `app.js` | Skärmar och knappar |
-| `app.css` | Utseende |
+| `app.css` | Utseende, med temana längst ner |
+| `themes/` | Bilderna högst upp på startsidan för varje tema |
 | `logic.js` | Beräkningar, texter och kontroll av säkerhetskopior |
 | `db.js` | Databasen i telefonen |
 | `sw.js` | Offline och uppdateringar |
@@ -31,4 +32,4 @@ Inget byggsteg behövs. Filerna publiceras som de är med GitHub Pages.
     node --test tests/logic.test.js
     node tests/app.test.mjs
 
-Typsnittet Barlow ingår med licensen i `fonts/LICENSE.txt`.
+Typsnitten Barlow, Righteous, Anton och Outfit ingår med sina licenser i `fonts/`.

@@ -1,5 +1,5 @@
 // Rena funktioner utan skärm eller databas. Lätta att testa.
-import { KETTLEBELLS, DEFAULT_SETTINGS, GROUPS } from './data.js';
+import { KETTLEBELLS, DEFAULT_SETTINGS, GROUPS, THEMES } from './data.js';
 
 const nf = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2, useGrouping: false });
 export const num = (n) => nf.format(n);
@@ -131,7 +131,7 @@ export function readBackup(text) {
       exportedAt: ts(d.exportedAt),
       workouts: d.workouts.map((w) => ({ id: id(w.id), date: date(w.date), startedAt: ts(w.startedAt), endedAt: w.endedAt ? ts(w.endedAt) : null, updatedAt: ts(w.updatedAt), items: arr(w.items).map(item) })),
       exercises: d.exercises.map((e) => ({ id: id(e.id), name: String(e.name).slice(0, 60), type: GROUPS.some(([t]) => t === e.type) ? e.type : bad(), custom: true, archived: !!e.archived })),
-      settings: { barKg: num0('barKg', 0, 50), stepKg: num0('stepKg', 0.25, 20), remindDays: num0('remindDays', 1, 365) },
+      settings: { barKg: num0('barKg', 0, 50), stepKg: num0('stepKg', 0.25, 20), remindDays: num0('remindDays', 1, 365), theme: THEMES.some(([t]) => t === st.theme) ? st.theme : DEFAULT_SETTINGS.theme },
     };
   } catch { return bad(); }
 }

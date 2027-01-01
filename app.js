@@ -1,5 +1,5 @@
 // Skärmarna och allt man kan trycka på. Varje ändring sparas direkt i databasen.
-import { BUILTIN, GROUPS, KETTLEBELLS, DEFAULT_SETTINGS } from './data.js';
+import { BUILTIN, GROUPS, KETTLEBELLS, DEFAULT_SETTINGS, THEMES } from './data.js';
 import * as db from './db.js';
 import * as L from './logic.js';
 
@@ -190,12 +190,12 @@ async function finish(w) {
 
 // ---------- Säkerhetskopia ----------
 function backupFile() {
-  const { barKg, stepKg, remindDays } = S.settings;
+  const { barKg, stepKg, remindDays, theme } = S.settings;
   const clean = S.workouts.filter(L.hasContent).map(({ id, date, startedAt, endedAt, updatedAt, items }) => ({
     id, date, startedAt, endedAt, updatedAt,
     items: items.filter(L.itemHasContent).map(({ id, exerciseId, sets, plan, cardio }) => ({ id, exerciseId, sets, plan, cardio })),
   }));
-  const data = { app: 'traningsapp', format: 1, exportedAt: now(), settings: { barKg, stepKg, remindDays }, exercises: S.exercises, workouts: clean };
+  const data = { app: 'traningsapp', format: 1, exportedAt: now(), settings: { barKg, stepKg, remindDays, theme }, exercises: S.exercises, workouts: clean };
   return new File([JSON.stringify(data, null, 1)], `traning-${L.isoDate()}.json`, { type: 'application/json' });
 }
 
@@ -465,9 +465,11 @@ function morePage() {
   const last = S.settings.lastBackup;
   const choice = (key, label, sub, opts, unit) => `<label class="row"><div class="grow"><b>${label}</b><span class="muted">${sub}</span></div>
     <select data-setting="${key}">${[...new Set([...opts, S.settings[key]])].sort((a, b) => a - b).map((o) => `<option value="${o}" ${o === S.settings[key] ? 'selected' : ''}>${L.num(o)} ${unit}</option>`).join('')}</select></label>`;
+  const themes = `<section class="card"><h2>Utseende</h2><div class="themes">${THEMES.map(([id, name]) => `<button class="theme" data-act="theme" data-id="${id}" aria-pressed="${id === S.settings.theme}"><i class="t-${id}"></i><span>${name}${id === S.settings.theme ? icon('check') : ''}</span></button>`).join('')}</div></section>`;
   return page(`${head('Mer')}
     <section class="card"><h2>Säkerhetskopia</h2><p class="muted">${last ? `Senast skapad ${h(L.shortDate(L.isoDate(new Date(last))))}.` : 'Du har ingen kopia än.'} Välj Spara i Filer och sedan iCloud Drive.</p>
       <div class="stack"><button class="btn" data-act="export">Exportera all data</button><button class="btn soft" data-act="import">Importera från fil</button></div></section>
+    ${themes}
     <section class="card">${choice('remindDays', 'Påminn mig efter', 'Visas på startsidan', [7, 14, 30], 'dagar')}
       ${choice('barKg', 'Stångens vikt', 'Lägsta vikt med minus', [10, 15, 20], 'kg')}
       ${choice('stepKg', 'Viktsteg, skivstång', 'Plus och minus', [1.25, 2.5, 5], 'kg')}</section>
@@ -477,6 +479,11 @@ function morePage() {
 }
 
 // ---------- Rita ----------
+function applyTheme() {
+  const [id, , color] = THEMES.find(([t]) => t === S.settings.theme) ?? THEMES[0];
+  if (id === 'original') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = id;
+  $('meta[name=theme-color]').content = color;
+}
 let lastHash = null;
 function render() {
   const [a, b, c, d] = route();
@@ -500,6 +507,7 @@ function render() {
   else if (a === 'ovningar') html = exercisesPage();
   else if (a === 'mer') html = morePage();
   else html = home();
+  app.dataset.page = a ?? 'hem';
   app.innerHTML = html;
   $('main').scrollTop = top;
   if (log) {
@@ -575,6 +583,7 @@ const ACTIONS = {
     await persist(db.put('exercises', ex));
     go('/ovningar');
   },
+  theme: (el) => { saveSetting('theme', el.dataset.id); applyTheme(); render(); },
   export: exportData,
   import: () => $('#import-file').click(),
   update: () => { updateReady?.postMessage('update'); },
@@ -642,6 +651,7 @@ async function load() {
   S.workouts = all.workouts;
   S.exercises = all.exercises;
   S.settings = { ...DEFAULT_SETTINGS, ...Object.fromEntries(all.settings.map((s) => [s.key, s.value])) };
+  applyTheme();
 }
 
 async function serviceWorker() {
