@@ -174,10 +174,18 @@ await step('export, ersätt och slå ihop', async () => {
 });
 await step('tema byts, sparas och följer med i kopian', async () => {
   await p.getByRole('link', { name: 'Mer' }).click();
-  for (const [name, id] of [['Norrsken', 'norrsken'], ['Tävling', 'tavling'], ['Original', undefined], ['Retro 80', 'retro']]) {
+  for (const [name, id] of [['Norrsken', 'norrsken'], ['Tävling', 'tavling'], ['Glas', 'glas'], ['Original', undefined], ['Retro 80', 'retro']]) {
     await btn(name).click();
     assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), id);
   }
+  // I Glas rullar innehållet bakom knapparna. Det sista måste ändå gå att nå.
+  await btn('Glas').click();
+  for (const tab of ['Kalender', 'Mer', 'Hem']) {
+    await p.getByRole('link', { name: tab, exact: true }).click();
+    const gap = await p.evaluate(() => { const m = document.querySelector('main'); m.scrollTop = 1e6; const bar = Math.min(...[...document.querySelectorAll('#app > footer, #app > nav')].map((e) => e.getBoundingClientRect().top)); return bar - m.lastElementChild.getBoundingClientRect().bottom; });
+    assert.ok(gap >= 0, `${tab} döljs av knapparna: ${gap}`);
+  }
+  await p.getByRole('link', { name: 'Mer' }).click(); await btn('Retro 80').click();
   const dl = p.waitForEvent('download'); await btn('Exportera all data').click();
   await (await dl).saveAs(backup); assert.equal(JSON.parse(await readFile(backup, 'utf8')).settings.theme, 'retro');
 });

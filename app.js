@@ -484,6 +484,13 @@ function applyTheme() {
   if (id === 'original') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = id;
   $('meta[name=theme-color]').content = color;
 }
+// Höjden på det som ligger fast nederst. Temat Glas låter innehållet rulla in bakom det.
+function measure() {
+  const tops = [...app.querySelectorAll(':scope > footer, :scope > nav')].map((el) => el.offsetTop);
+  const bar = app.clientHeight - Math.min(app.clientHeight, ...tops);
+  document.documentElement.style.setProperty('--foot', `${bar}px`);
+}
+
 let lastHash = null;
 function render() {
   const [a, b, c, d] = route();
@@ -509,6 +516,7 @@ function render() {
   else html = home();
   app.dataset.page = a ?? 'hem';
   app.innerHTML = html;
+  measure();
   $('main').scrollTop = top;
   if (log) {
     paint();
@@ -639,6 +647,8 @@ app.addEventListener('change', (e) => {
 });
 $('#import-file').addEventListener('change', async (e) => { const f = e.target.files[0]; if (f) await importData(f); e.target.value = ''; });
 addEventListener('hashchange', render);
+addEventListener('resize', measure);
+document.fonts?.addEventListener('loadingdone', measure);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {});

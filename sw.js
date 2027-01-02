@@ -1,6 +1,6 @@
 // Gör att appen fungerar offline.
 // VIKTIGT: höj VERSION varje gång någon fil i appen ändras. Annars märker telefonen inte uppdateringen.
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const PREFIX = 'traningsapp-';
 const CACHE = PREFIX + VERSION;
 const FILES = [

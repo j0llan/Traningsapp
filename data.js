@@ -40,4 +40,4 @@ export const PLATES = [
 export const DEFAULT_SETTINGS = { barKg: 20, stepKg: 2.5, remindDays: 14, lastBackup: null, theme: 'original' };
 
 // Utseenden. Färger och typsnitt finns längst ner i app.css, bilderna i themes/.
-export const THEMES = [['original', 'Original', '#131417'], ['retro', 'Retro 80', '#1b0f3b'], ['norrsken', 'Norrsken', '#07191f'], ['tavling', 'Tävling', '#eeeff1']];
+export const THEMES = [['original', 'Original', '#131417'], ['retro', 'Retro 80', '#1b0f3b'], ['norrsken', 'Norrsken', '#07191f'], ['tavling', 'Tävling', '#eeeff1'], ['glas', 'Glas', '#0b1020']];
